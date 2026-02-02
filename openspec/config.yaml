@@ -185,7 +185,7 @@ server:
   
   # 静态资源配置（可选，后端托管前端时启用）
   static:
-    enabled: false
+    enabled: true
     directory: "frontend/dist"
     fallback: "index.html"
   
