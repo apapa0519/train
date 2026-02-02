@@ -1,0 +1,14 @@
+# 用于 Scenario: 生产环境使用环境变量覆盖 token
+api:
+  url: "https://api.coze.cn/v3/chat"
+  authorization:
+    type: "Bearer"
+    token: "${COZE_API_TOKEN}"
+  headers:
+    Content-Type: "application/json"
+server:
+  port: 3002
+  routes:
+    chat: "/api/chat"
+    chat_stream: "/api/chat/stream"
+    config: "/api/config"

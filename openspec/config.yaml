@@ -1,0 +1,279 @@
+# Coze API 配置
+# 敏感项已改为环境变量占位符（${VAR}），请勿提交真实密钥。
+# 本地/生产：复制 .env.example 为 .env 并填入值，或 export 环境变量后运行。
+
+# API 基础配置
+api:
+  url: "https://api.coze.cn/v3/chat"
+  version: "v3"
+  
+  # 认证配置（生产环境请设置环境变量，勿提交真实 token）
+  authorization:
+    type: "Bearer"
+    token: "${COZE_API_TOKEN}"
+  
+  # 请求头配置
+  headers:
+    Content-Type: "application/json"
+
+# 智能体配置
+bots:
+  # 康复训练指导小助手
+  agile_training:
+    bot_id: "7602062701435109419"
+    name: "康复训练指导"
+    description: "提供康复训练相关的训练和指导"
+
+# 用户配置
+users:
+  test_user:
+    user_id: "123"
+    name: "测试用户"
+
+# 流式响应事件配置
+stream_events:
+  # 创建对话事件
+  chat_created:
+    event: "conversation.chat.created"
+    description: "创建对话的事件，表示对话开始"
+  
+  # 对话进行中事件
+  chat_in_progress:
+    event: "conversation.chat.in_progress"
+    description: "服务端正在处理对话"
+  
+  # 消息增量事件
+  message_delta:
+    event: "conversation.message.delta"
+    description: "增量消息，通常是 type=answer 时的增量消息"
+  
+  # 消息完成事件
+  message_completed:
+    event: "conversation.message.completed"
+    description: "message 已回复完成，此时流式包中带有所有 message.delta 的拼接结果，且每个消息均为 completed 状态"
+  
+  # 对话完成事件
+  chat_completed:
+    event: "conversation.chat.completed"
+    description: "对话完成"
+  
+  # 对话失败事件
+  chat_failed:
+    event: "conversation.chat.failed"
+    description: "此事件用于标识对话失败"
+  
+  # 对话需要操作事件
+  chat_requires_action:
+    event: "conversation.chat.requires_action"
+    description: "对话中断，需要使用方上报工具的执行结果"
+  
+  # 错误事件
+  error:
+    event: "error"
+    description: "流式响应过程中的错误事件，关于 code 和 msg 的详细说明，可参考错误码"
+  
+  # 完成事件
+  done:
+    event: "done"
+    description: "本次会话的流式返回正常结束"
+
+# 响应解析配置
+response_parsing:
+  # 内容字段映射
+  content_fields:
+    - "data.content"
+  
+  # 结束标记
+  end_markers:
+    - "event: done"
+    - "event: conversation.chat.completed"
+  
+  # 错误处理
+  error_handling:
+    detect:
+      - "event: error"
+      - "event: conversation.chat.failed"
+    retry: true
+    max_retries: 3
+
+# 对话配置模板
+conversation:
+  # 基础模板
+  template:
+    bot_id: ""
+    user_id: "123"
+    stream: true
+    additional_messages:
+      - role: "user"
+        type: "question"
+        content_type: "text"
+        content: ""
+
+  # 敏捷训练对话模板
+  agile_training:
+    bot_id: "7602062701435109419"
+    user_id: "123"
+    stream: true
+    additional_messages:
+      - role: "user"
+        type: "question"
+        content_type: "text"
+        content: ""
+
+# 实时对话配置
+real_time_chat:
+  enabled: true
+  
+  # 流式响应配置
+  streaming:
+    enabled: true
+    event_types:
+      - "conversation.message.delta"
+      - "conversation.message.completed"
+      - "conversation.chat.completed"
+      - "done"
+  
+  # 消息配置
+  messages:
+    user:
+      role: "user"
+      type: "question"
+      content_type: "text"
+    assistant:
+      role: "assistant"
+      type: "answer"
+      content_type: "text"
+  
+  # 实时显示配置
+  display:
+    real_time: true
+    streaming_display: true
+    message_idle_timeout: 5000
+    stream_flush_interval: 0
+
+# 远程 SSH（生产环境请设置环境变量，勿提交真实凭据）
+remote_ssh:
+  username: "${REMOTE_SSH_USERNAME}"
+  host: "${REMOTE_SSH_HOST}"
+  port: "${REMOTE_SSH_PORT}"
+  password: "${REMOTE_SSH_PASSWORD}"
+
+# 部署配置
+deploy:
+  remote_dir: "${REMOTE_DEPLOY_DIR}"
+  start_command: "pm2 restart realtime-chat || pm2 start backend/server.js --name realtime-chat"
+  stop_command: "pm2 stop realtime-chat"
+  build_frontend: true
+  install_dependencies: true
+  exclude_patterns:
+    - "node_modules"
+    - ".git"
+    - "*.log"
+    - ".cursor"
+
+server:
+  port: 3002
+  host: "0.0.0.0"
+  jwt_secret: "${JWT_SECRET}"
+  
+  # 路由配置
+  routes:
+    chat: "/api/chat"
+    chat_stream: "/api/chat/stream"
+    config: "/api/config"
+  
+  # 静态资源配置（可选，后端托管前端时启用）
+  static:
+    enabled: false
+    directory: "frontend/dist"
+    fallback: "index.html"
+  
+  # 跨域配置（前后端分离时启用）
+  cors:
+    enabled: true
+    origins:
+      - "http://localhost:5173"
+      - "http://localhost:3002"
+    methods:
+      - "GET"
+      - "POST"
+      - "OPTIONS"
+    allowed_headers:
+      - "Content-Type"
+      - "Authorization"
+
+# 使用说明
+#
+# 1. 环境变量配置
+#    - COZE_API_URL: API 地址
+#    - COZE_API_TOKEN: API 令牌
+#    - COZE_BOT_ID: 智能体 ID
+#    - COZE_USER_ID: 用户 ID
+#
+# 2. 流式响应处理
+#    - 支持多种事件类型的处理
+#    - 实时显示增量消息
+#    - 自动检测对话完成
+#    - 错误处理和重试机制
+#
+# 3. 使用示例
+#   import yaml
+#   import requests
+#   
+#   with open('config.yaml', 'r') as f:
+#     config = yaml.safe_load(f)
+#   
+#   # 构建请求数据
+#   payload = {
+#     'bot_id': config['conversation']['agile_training']['bot_id'],
+#     'user_id': config['conversation']['agile_training']['user_id'],
+#     'stream': config['conversation']['agile_training']['stream'],
+#     'additional_messages': config['conversation']['agile_training']['additional_messages']
+#   }
+#   
+#   # 发送请求
+#   response = requests.post(
+#     config['api']['url'],
+#     headers={
+#       'Authorization': f"{config['api']['authorization']['type']} {config['api']['authorization']['token']}",
+#       'Content-Type': config['api']['headers']['Content-Type']
+#     },
+#     json=payload,
+#     stream=True  # 启用流式响应
+#   )
+#   
+#   # 处理流式响应
+#   for line in response.iter_lines():
+#     if line:
+#       # 解析 JSON 数据
+#       data = json.loads(line.decode('utf-8'))
+#       # 根据事件类型处理
+#       event = data.get('event')
+#       if event == 'conversation.message.delta':
+#         # 增量消息
+#         content = data.get('data', {}).get('content', '')
+#         print(content, end='')
+#       elif event == 'conversation.message.completed':
+#         # 消息完成
+#         print('\n消息完成')
+#       elif event == 'done':
+#         # 对话完成
+#         print('\n对话完成')
+#       elif event == 'error':
+#         # 错误处理
+#         print(f'\n错误: {data.get("msg", "")}')
+#
+# 4. 支持的智能体类型
+#    - agile_training: 敏捷训练智能体
+#    - (可以添加更多智能体)
+#
+# 5. 流式响应事件说明
+#    - conversation.chat.created: 创建对话的事件
+#    - conversation.chat.in_progress: 服务端正在处理对话
+#    - conversation.message.delta: 增量消息
+#    - conversation.message.completed: message 已回复完成
+#    - conversation.chat.completed: 对话完成
+#    - conversation.chat.failed: 对话失败
+#    - conversation.chat.requires_action: 对话中断
+#    - error: 流式响应过程中的错误事件
+#    - done: 本次会话的流式返回正常结束

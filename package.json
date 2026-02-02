@@ -1,0 +1,30 @@
+{
+  "name": "realtime-chat-fullstack",
+  "version": "1.0.0",
+  "description": "实时对话全栈应用（Node.js + 前端 + 远程部署）",
+  "type": "module",
+  "scripts": {
+    "dev": "node backend/server.js",
+    "build:frontend": "cd frontend && npm run build",
+    "deploy": "node scripts/deploy.js",
+    "test": "node --test backend/*.test.js scripts/deploy-config.test.js"
+  },
+  "keywords": [
+    "coze",
+    "realtime-chat",
+    "sse",
+    "yaml-config"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "js-yaml": "^4.1.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "node-ssh": "^13.1.0"
+  }
+}
