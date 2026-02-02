@@ -7,7 +7,7 @@ api:
   headers:
     Content-Type: "application/json"
 server:
-  port: 3002
+  port: 7762
   routes:
     chat: "/api/chat"
     chat_stream: "/api/chat/stream"

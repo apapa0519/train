@@ -44,7 +44,7 @@ app.get('/health', (req, res) => {
 import('./routes.js');
 
 // 启动服务
-const port = config.server?.port || 3002;
+const port = config.server?.port || 7762;
 const host = config.server?.host || '0.0.0.0';
 
 app.listen(port, host, () => {

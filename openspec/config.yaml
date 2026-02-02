@@ -20,7 +20,7 @@ api:
 bots:
   # 康复训练指导小助手
   agile_training:
-    bot_id: "7602062701435109419"
+    bot_id: "${BOT_ID}"
     name: "康复训练指导"
     description: "提供康复训练相关的训练和指导"
 
@@ -111,7 +111,7 @@ conversation:
 
   # 敏捷训练对话模板
   agile_training:
-    bot_id: "7602062701435109419"
+    bot_id: "${BOT_ID}"
     user_id: "123"
     stream: true
     additional_messages:
@@ -151,7 +151,7 @@ real_time_chat:
     message_idle_timeout: 5000
     stream_flush_interval: 0
 
-# 远程 SSH（生产环境请设置环境变量，勿提交真实凭据）
+# 远程 SSH 登录（默认端口 22，无自定义登录端口时可不设 REMOTE_SSH_PORT）
 remote_ssh:
   username: "${REMOTE_SSH_USERNAME}"
   host: "${REMOTE_SSH_HOST}"
@@ -171,8 +171,9 @@ deploy:
     - "*.log"
     - ".cursor"
 
+# 应用端口 7762
 server:
-  port: 3002
+  port: 7762
   host: "0.0.0.0"
   jwt_secret: "${JWT_SECRET}"
   
@@ -193,7 +194,7 @@ server:
     enabled: true
     origins:
       - "http://localhost:5173"
-      - "http://localhost:3002"
+      - "http://localhost:7762"
     methods:
       - "GET"
       - "POST"
